@@ -48,6 +48,14 @@ export function prepareFramework(sourceRepository, { upstreamRepository } = {}) 
   for (const [name, version] of Object.entries(reviewed.dependencies)) {
     if (upstreamPackage.dependencies?.[name] !== version) throw new Error('上游依赖组合变化，请先审查：' + name);
   }
+  const dependencyBaseline = { ...reviewed.dependencies };
+  if (reviewed.componentUpgrade) {
+    const component = JSON.parse(readFileSync(join(skill, 'assets/baseline.json'), 'utf8'));
+    const upgrade = reviewed.componentUpgrade;
+    if (upgrade.name !== component.componentPackage || upgrade.version !== component.componentVersion
+      || component.componentMetadata.source !== 'published-package' || !upgrade.integrity) throw new Error('组件独立升级与已核实发布包基线不一致');
+    dependencyBaseline[upgrade.name] = upgrade.version;
+  }
   const expected = new Map();
   const origins = [];
   function add(path, content, origin, originRepository) {
@@ -77,6 +85,12 @@ export function prepareFramework(sourceRepository, { upstreamRepository } = {}) 
       const marker = "layoutMode: 'grid', itemCol: 4,";
       if (!value.includes(marker) || value.indexOf(marker) !== value.lastIndexOf(marker)) throw new Error('搜索标签配置入口已变化，请审查：' + path);
       value = value.replace(marker, marker + " labelPosition: 'left',");
+    }
+    if (path === 'src/main.tsx') {
+      const before = "data.name === 'request' ? 'request' : level === 'error' ? 'error' : 'action'";
+      const after = "level === 'error' ? 'error' : data.name === 'request' ? 'request' : 'action'";
+      if (!value.includes(before) && !value.includes(after)) throw new Error('日志分级入口已变化，请审查：' + path);
+      value = value.replace(before, after);
     }
     if (path === 'src/common/request.ts') {
       // Hyperf 最终复用 GAPI；显式 host 才能与同项目的 GAPI/pre/开发代理保持一致。
@@ -140,7 +154,7 @@ export function prepareFramework(sourceRepository, { upstreamRepository } = {}) 
     devDependencies: Object.fromEntries(Object.entries(pkg.devDependencies).filter(([key]) => !['jest', 'jest-environment-jsdom', 'babel-jest', 'babel-plugin-jest-hoist', '@babel/core', 'identity-obj-proxy'].includes(key))),
   };
   if (!isAppVersion({ env: 'build', version: packageFragment.version, minVersion: packageFragment.minVersion })) throw new Error('试点应用 version/minVersion 不合法，请先明确应用发布策略');
-  Object.assign(packageFragment.dependencies, reviewed.dependencies);
+  Object.assign(packageFragment.dependencies, dependencyBaseline);
   add('package.json', JSON.stringify(packageFragment, null, 2) + '\n');
   const keys = [...readFileSync(join(source, 'src/env.d.ts'), 'utf8').matchAll(/readonly (VITE_APP_[A-Z_]+):/g)].map((match) => match[1]);
   const defaults = {
@@ -156,10 +170,11 @@ export function prepareFramework(sourceRepository, { upstreamRepository } = {}) 
     upstream: reviewed.upstream,
     pilot: { role: 'adapted-framework', commit: pilotCommit },
     upstreamSources: [{ path: 'package.json', sha256: hash(upstreamPackageText) }],
-    dependencyBaseline: reviewed.dependencies,
+    dependencyBaseline,
+    componentUpgrade: reviewed.componentUpgrade,
     versionUpdate: JSON.parse(readFileSync(join(versionRoot, 'source.json'), 'utf8')),
     bindingKeys: keys,
-    extraction: '已适配试点核心 + 固定 master 的四项依赖组合 + 维护版版本提示/Windows 样式 + 已验证展示资源；不是 master 全目录镜像。不含业务、环境值、品牌、凭据或 SDK 打包代码；目标发布号、测试和业务依赖须按原项目合并。',
+    extraction: '已适配试点核心 + 固定 master 依赖组合与错误日志优先级 + 独立核实的组件发布版 + 维护版版本提示/Windows 样式 + 已验证展示资源；不是 master 全目录镜像。不含业务、环境值、品牌、凭据或 SDK 打包代码；目标发布号、测试和业务依赖须按原项目合并。',
     origins, artifacts,
   }, null, 2) + '\n');
   return expected;

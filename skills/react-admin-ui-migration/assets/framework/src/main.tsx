@@ -18,7 +18,7 @@ if (os === 'ios' || os === 'macos') document.documentElement.classList.add('is-a
 setBaseToolsConfig({
   toast: ({ msg, status }) => status === 'fail' ? message.error(msg) : message.success(msg),
   toLogin: reLogin,
-  log: (level, data) => sendLog(data.name === 'request' ? 'request' : level === 'error' ? 'error' : 'action', data),
+  log: (level, data) => sendLog(level === 'error' ? 'error' : data.name === 'request' ? 'request' : 'action', data),
 });
 initializeRequest();
 window.addEventListener('error', (event) => sendLog('error', event.error));

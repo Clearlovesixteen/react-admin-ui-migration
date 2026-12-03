@@ -3,8 +3,23 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { prepareBaseline } from '../scripts/sync-baseline.mjs';
+import { prepareBaseline, verifyComponentMetadata } from '../scripts/sync-baseline.mjs';
 import { prepareFramework } from '../scripts/sync-framework.mjs';
+
+test('独立组件升级需要匹配显式版本与发布包；默认仍要求模板精确声明一致', () => {
+  const library = { name: '@gancao-web/base-element-react', version: '3.2.0' };
+  const componentManifest = 'verified-package.json';
+  assert.throws(() => verifyComponentMetadata(library, '3.1.0', { componentManifest }), /组件元数据/);
+  assert.doesNotThrow(() => verifyComponentMetadata(library, '3.2.0', { componentManifest }));
+  assert.doesNotThrow(() => verifyComponentMetadata(library, '3.1.0', { componentManifest, componentVersion: '3.2.0' }));
+  assert.throws(() => verifyComponentMetadata(library, '3.1.0', { componentVersion: '3.2.0' }), /组件版本覆盖/);
+  for (const componentVersion of ['3.1.0', '3.3.0']) {
+    assert.throws(() => verifyComponentMetadata(library, '3.1.0', { componentManifest, componentVersion }), /组件元数据/);
+  }
+  for (const componentVersion of ['latest', '^3.2.0', '3.2.0-beta.1']) {
+    assert.throws(() => verifyComponentMetadata(library, '3.1.0', { componentManifest, componentVersion }), /组件版本覆盖/);
+  }
+});
 
 test('npm 化展示源须显式核实组件元数据，不回退旧 node_modules 或接受错误版本', () => {
   const root = mkdtempSync(join(tmpdir(), 'baseline-source-'));

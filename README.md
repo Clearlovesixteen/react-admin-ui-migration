@@ -85,9 +85,11 @@ npm pack --dry-run
 同步展示基线时，传入实际包含项目 PageLayout 的源仓库。本地组件维护形态可沿用单参数；组件已经 npm 化时显式传入经 registry/锁核实的包元数据，不从过期 node_modules 推断版本：
 
 ~~~bash
-node scripts/sync-baseline.mjs "<展示源项目>" --component-package "<已核实组件包/package.json>"
-node scripts/sync-baseline.mjs "<展示源项目>" --component-package "<已核实组件包/package.json>" --check
+node scripts/sync-baseline.mjs "<展示源项目>" --component-package "<已核实组件包/package.json>" --component-version "<已审查精确版本>"
+node scripts/sync-baseline.mjs "<展示源项目>" --component-package "<已核实组件包/package.json>" --component-version "<已审查精确版本>" --check
 ~~~
+
+当模板声明落后于独立发布的组件修复时，`--component-version` 必须与显式提供的发布包元数据一致；清单分别记录模板声明和采用版本。不传此参数时继续严格要求二者一致。
 
 该命令提取展示层与 Less 主题变量，同时保留可注入请求的我的应用；排除源系统业务入口、平台请求实现、品牌图片、UnoCSS 和用户状态。规则发生变化时同步更新对应 references，不能只刷新快照。
 
@@ -120,7 +122,7 @@ node scripts/sync-framework.mjs "<已适配试点项目>" --upstream "<admin-tem
 
 框架基线来自 admin-template/master 的已固定提交，并包含实际迁移发现的修正；展示资源继续保留 WMS 图标、菜单配色、对齐与折叠修复。同步 UI 与框架资源后一起校验指纹和实际离线包。详细流程见 skills/react-admin-ui-migration/references/framework-migration.md。
 
-1.2.0 对齐 master `106fb63` 的组件 3.1.0、SDK 3.2.4 和 tools-ts/web 2.1.5，保留已有 React/Router/Vite 版本。完整框架新增应用版本清单与更新提示、Windows 细滚动条；推荐左对齐标签已写入生成入口。版本提示的 ESM、相对 base 和子目录路径经过适配，通用 Shell 保持项目无关。应用 version/minVersion 由目标应用管理，和插件版本分开。
+1.3.0 对齐 master `dd18b9d` 的 SDK 3.2.4、tools-react/ts/web 2.4.0 与错误日志优先级，独立核实并采用已发布组件 3.2.0（模板仍声明 3.1.0），保留已有 React/Router/Vite 和试点适配。迁移规则覆盖固定表头自然列宽、显式宽度/ellipsis 优先、满高 Tabs 中自然流分页及 fitViewport 高度链；避免批量固定列宽和隐藏溢出。版本提示保留 ESM、相对 base 和子目录适配，现有项目使用新版工具的版本规则时直接复用；离线资源继续采用安全三段稳定发布号。PageLayout 仍为目标项目代码，应用发布号和插件版本分开。
 
 验证包含 Node 行为测试、生成一致性、离线打包/解包及隔离框架类型/构建检查。组件依赖中的旧 Braft 链仍声明 React 15/16 peer；这不是 SDK/tools 升级产生的问题，不能用强制忽略 peer 或本次构建通过代替目标编辑器的浏览器验收。详见 [运行时边界](skills/react-admin-ui-migration/references/styles-and-runtime.md)。
 

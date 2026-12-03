@@ -3,7 +3,7 @@
   "upstream": {
     "project": "admin-template",
     "branch": "master",
-    "commit": "106fb6303b00f1c839d899c48438f563f9ff7eaf"
+    "commit": "dd18b9d10360393de538906f39a75256b56f82d6"
   },
   "pilot": {
     "role": "adapted-framework",
@@ -12,33 +12,38 @@
   "upstreamSources": [
     {
       "path": "package.json",
-      "sha256": "73ca574c5666dfda18536b19538f80906603765a02743728676aa16d9657cb4a"
+      "sha256": "052dfd9982d96cbe3e62c936db637469828c278da19f2e28cb2b6f7dc48b3899"
     }
   ],
   "dependencyBaseline": {
-    "@gancao-web/base-element-react": "3.1.0",
+    "@gancao-web/base-element-react": "3.2.0",
     "@gancao-web/request": "3.2.4",
-    "@base-web-kits/base-tools-ts": "2.1.5",
-    "@base-web-kits/base-tools-web": "2.1.5"
+    "@base-web-kits/base-tools-ts": "2.4.0",
+    "@base-web-kits/base-tools-web": "2.4.0",
+    "@base-web-kits/base-tools-react": "2.4.0"
+  },
+  "componentUpgrade": {
+    "name": "@gancao-web/base-element-react",
+    "version": "3.2.0",
+    "sourceCommit": "75885e385d71ff10f01cf2e5c1a1b4138eb92785",
+    "fixCommit": "c38eadca62fe4c053a31d358be12314afb266563",
+    "integrity": "sha512-0xCOaEDrY944ZGh4dcREanaGd9p2DLsIZXsi4sTujAomTpSqvIa2qO40A/Q+8QGgVSTF/+R3a6fB8Gpj1McNJQ==",
+    "reason": "固定表头自然列宽测量与 fullHeight Tabs 自然流分页可达修复；上游模板仍声明 3.1.0，独立核实发布包后提升。"
   },
   "versionUpdate": {
     "upstream": {
       "project": "admin-template",
       "branch": "master",
-      "commit": "106fb6303b00f1c839d899c48438f563f9ff7eaf"
+      "commit": "dd18b9d10360393de538906f39a75256b56f82d6"
     },
     "sources": [
       {
         "path": "plugins/appVersion.ts",
-        "sha256": "7fc6448a5f407fb7daef85edb3186dda4c78581a558994adfc09fabf95bf38e0"
-      },
-      {
-        "path": "src/common/appVersion.ts",
-        "sha256": "6f4f792b9a055d0629de517eb090a6800f1d0740c98d100a3fe0ecbb00e4f062"
+        "sha256": "6ef8e2c56e9988cff8d1851157e3d536ceb0441a99a85756036afd97d861c412"
       },
       {
         "path": "src/components/VersionUpdate/index.tsx",
-        "sha256": "cd7b0d4254e99c4d37a0d37d5a4dec2b99928f402d6608df58c9e47643b2e0af"
+        "sha256": "4619f47707c7f43b1be7dafabff546048893fa517d44ee8f487aaf22704f50e8"
       },
       {
         "path": "src/components/PageLayout/components/PageLayoutShell.tsx",
@@ -49,7 +54,7 @@
         "sha256": "f2566c27427c8e474455c1d2b12aec99ab3d83ffaa0b41140b2a6f3c07c24816"
       }
     ],
-    "adaptation": "保留版本阈值、手动刷新和轮询语义；改为 ESM 构建资源引用，适配相对 base/子目录；提示挂载在项目 PageLayout adapter，不污染展示 Shell。"
+    "adaptation": "保留版本阈值、手动刷新和轮询语义；改为 ESM 构建资源引用，适配相对 base/子目录；提示挂载在项目 PageLayout adapter。上游改用 tools 2.4.0 isVersion/compareVersions；维护版离线资源继续限定安全三段稳定发布号，避免悄然放宽既有应用发布策略；已接工具版的目标项目复用其合法版本规则。"
   },
   "bindingKeys": [
     "VITE_APP_ID",
@@ -78,7 +83,7 @@
     "VITE_APP_HOST_JAVA_TEST",
     "VITE_APP_HOST_JAVA_PROD"
   ],
-  "extraction": "已适配试点核心 + 固定 master 的四项依赖组合 + 维护版版本提示/Windows 样式 + 已验证展示资源；不是 master 全目录镜像。不含业务、环境值、品牌、凭据或 SDK 打包代码；目标发布号、测试和业务依赖须按原项目合并。",
+  "extraction": "已适配试点核心 + 固定 master 依赖组合与错误日志优先级 + 独立核实的组件发布版 + 维护版版本提示/Windows 样式 + 已验证展示资源；不是 master 全目录镜像。不含业务、环境值、品牌、凭据或 SDK 打包代码；目标发布号、测试和业务依赖须按原项目合并。",
   "origins": [
     {
       "path": "src/main.tsx",
@@ -325,7 +330,7 @@
   "artifacts": [
     {
       "path": "src/main.tsx",
-      "sha256": "9e10377c04e7fb33621bbe8cdb58218a5572e5cbaf264b339b70a01dfad91332"
+      "sha256": "5e2774451fe4359499addd624524b88e22e80092b64b46c5f6c24b1b61ff9e94"
     },
     {
       "path": "src/env.d.ts",
@@ -653,7 +658,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "04162e91559638cff8e85ed56581998627b15ae936a3cd01f0e96e07e4ac8a2b"
+      "sha256": "4cdf47e60fc61427a31e85c5594da5d8bd77ff6c8116926f02b8eef5e86ff407"
     },
     {
       "path": ".env.example",

@@ -2,12 +2,21 @@
   "upstream": {
     "project": "admin-template",
     "branch": "master",
-    "commit": "106fb6303b00f1c839d899c48438f563f9ff7eaf"
+    "commit": "dd18b9d10360393de538906f39a75256b56f82d6"
   },
   "dependencies": {
     "@gancao-web/base-element-react": "3.1.0",
     "@gancao-web/request": "3.2.4",
-    "@base-web-kits/base-tools-ts": "2.1.5",
-    "@base-web-kits/base-tools-web": "2.1.5"
+    "@base-web-kits/base-tools-ts": "2.4.0",
+    "@base-web-kits/base-tools-web": "2.4.0",
+    "@base-web-kits/base-tools-react": "2.4.0"
+  },
+  "componentUpgrade": {
+    "name": "@gancao-web/base-element-react",
+    "version": "3.2.0",
+    "sourceCommit": "75885e385d71ff10f01cf2e5c1a1b4138eb92785",
+    "fixCommit": "c38eadca62fe4c053a31d358be12314afb266563",
+    "integrity": "sha512-0xCOaEDrY944ZGh4dcREanaGd9p2DLsIZXsi4sTujAomTpSqvIa2qO40A/Q+8QGgVSTF/+R3a6fB8Gpj1McNJQ==",
+    "reason": "固定表头自然列宽测量与 fullHeight Tabs 自然流分页可达修复；上游模板仍声明 3.1.0，独立核实发布包后提升。"
   }
 }

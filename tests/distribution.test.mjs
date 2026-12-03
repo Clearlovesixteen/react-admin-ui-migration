@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import { validateRepository } from '../scripts/validate.mjs';
 
@@ -82,12 +83,26 @@ test('npm 实际打包后能离线解包并在消费者目录运行扫描器', (
     assert.equal(readFileSync(join(prepared, '.npmrc'), 'utf8'), '@gancao-web:registry=https://web-registry.igancao.com/\n');
     assert(readFileSync(join(prepared, 'src/components/PageLayout/index.tsx'), 'utf8').includes('Outlet'));
     const frameworkPackage = JSON.parse(readFileSync(join(prepared, 'package.json'), 'utf8'));
-    assert.equal(frameworkPackage.dependencies['@gancao-web/base-element-react'], '3.1.0');
+    assert.equal(frameworkPackage.dependencies['@gancao-web/base-element-react'], '3.2.0');
     assert.equal(frameworkPackage.dependencies['@gancao-web/request'], '3.2.4');
-    assert.equal(frameworkPackage.dependencies['@base-web-kits/base-tools-ts'], '2.1.5');
-    assert.equal(frameworkPackage.dependencies['@base-web-kits/base-tools-web'], '2.1.5');
+    assert.equal(frameworkPackage.dependencies['@base-web-kits/base-tools-react'], '2.4.0');
+    assert.equal(frameworkPackage.dependencies['@base-web-kits/base-tools-ts'], '2.4.0');
+    assert.equal(frameworkPackage.dependencies['@base-web-kits/base-tools-web'], '2.4.0');
     assert.equal(frameworkPackage.version, '1.0.0');
     assert.equal(frameworkPackage.minVersion, '1.0.0');
+    const baseline = JSON.parse(readFileSync(join(unpacked, 'package/skills/react-admin-ui-migration/assets/baseline.json'), 'utf8'));
+    assert.equal(baseline.componentMetadata.sourceDeclaredVersion, '3.1.0');
+    assert.equal(baseline.componentMetadata.reviewedVersion, frameworkPackage.dependencies[baseline.componentPackage]);
+    // 实际生成入口的回调要把请求错误归入 error，仍保留普通 request/action 分流。
+    const entry = readFileSync(join(prepared, 'src/main.tsx'), 'utf8');
+    const callback = entry.match(/log: (\(level, data\) => sendLog\([^\n]+\)),?$/m)?.[1];
+    assert(callback, '生成入口必须提供工具日志回调');
+    const calls = [];
+    const log = runInNewContext('(' + callback + ')', { sendLog: (category, data) => calls.push({ category, data }) });
+    const requestError = { name: 'request' };
+    log('error', requestError); log('info', { name: 'request' }); log('info', { name: 'click' });
+    assert.deepEqual(calls.map((call) => call.category), ['error', 'request', 'action']);
+    assert.equal(calls[0].data, requestError);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }

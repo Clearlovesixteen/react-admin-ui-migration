@@ -1,12 +1,14 @@
 {
   "schemaVersion": 1,
   "componentPackage": "@gancao-web/base-element-react",
-  "componentVersion": "3.1.0",
+  "componentVersion": "3.2.0",
   "componentMetadata": {
     "source": "published-package",
-    "sha256": "309d8be23f2d37c66379cd9e5c120023494b5cafbf050f3ef7dc7515058ebaff"
+    "sha256": "448ccc64cb97ea20614627f697b0e1f88bdb3a26b4354a1d02ea62c0ec99a684",
+    "sourceDeclaredVersion": "3.1.0",
+    "reviewedVersion": "3.2.0"
   },
-  "sourceCommit": "106fb6303b00f1c839d899c48438f563f9ff7eaf",
+  "sourceCommit": "dd18b9d10360393de538906f39a75256b56f82d6",
   "uiDependencies": {
     "react": "18.2.0",
     "antd": "^4.24.1",
@@ -64,7 +66,7 @@
   "sources": [
     {
       "path": "package.json",
-      "sha256": "73ca574c5666dfda18536b19538f80906603765a02743728676aa16d9657cb4a"
+      "sha256": "052dfd9982d96cbe3e62c936db637469828c278da19f2e28cb2b6f7dc48b3899"
     },
     {
       "path": "src/components/PageLayout/config.ts",

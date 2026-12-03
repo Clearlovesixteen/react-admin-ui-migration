@@ -4,11 +4,11 @@
 
 ## 接入链
 
-- 目标 package.json 的 `version` 是当前应用版本，`minVersion` 是最低可继续使用版本，均为安全整数的 x.y.z，且 minVersion <= version。沿用目标发布号；新应用按团队发布规则初始化。不要抄 master 的 2.8.4，也不要使用本插件 1.2.0 或组件版本。
+- 目标 package.json 的 `version` 是当前应用版本，`minVersion` 是最低可继续使用版本，离线默认采用安全整数的 x.y.z，且 minVersion <= version；目标已使用共享工具的版本规则时沿用该策略。沿用目标发布号；新应用按团队发布规则初始化。不要抄 master 的 2.8.4，也不要使用本插件版本或组件版本。
 - Vite 注册 `plugins/appVersion.mjs` 的 `appVersionPlugin(env.VITE_APP_ENV)`。插件按 Vite 实际 root 读取 package.json，仅在 build 时校验并产出 `version.json`，内容为 env/version/minVersion；test/pre/production 各自绑定明确环境。
 - `virtual:app-version` 导出当前版本、环境和清单 URL。URL 使用构建器发出的资源引用，跟随实际输出位置及 base；不要用 origin 拼接 `./version.json`，那会在子目录部署时请求站点根目录。开发模式提供空 URL，组件不发检查请求。
 - 将 `src/components/VersionUpdate` 接在项目 `PageLayout/index.tsx` 的 headerActions 中，保留文件中心、我的应用和主题按钮。通用展示 Shell 不导入 Router、env、package.json 或 VersionUpdate；只复制 page-layout 展示资源不自动获得版本功能。
-- `src/common/appVersion.js/.d.ts` 提供版本校验，`src/version-update.d.ts` 声明虚拟模块。插件、公共模块、声明和视图一起合入，不能只复制一个组件。
+- 新模板使用 tools-ts 2.4.0 的 `isVersion`/`compareVersions`，已采用它的项目复用真实规则（包括前缀、预发布及不同段数），不能回填旧的三段比较器。离线资源为保持既有发布策略，`src/common/appVersion.js/.d.ts` 仍限定安全三段稳定发布号；若目标已有更宽的合法版本策略，改为共享工具后验证预发布排序、元数据与 minVersion，而非收紧目标策略。该模块提供版本校验，`src/version-update.d.ts` 声明虚拟模块。插件、公共模块、声明和视图一起合入，不能只复制一个组件。
 
 ## 运行语义
 

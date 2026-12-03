@@ -9,7 +9,7 @@
 Ant Design 4 中：
 
 - `antd/es/style/themes/default.less` 只提供 Less 变量，不能当作 Table/Cascader/Modal 的结构样式。
-- base-element-react 3.1.0 自带组件扩展样式，内部直接从 `antd` 导入控件，没有替消费者载入完整 Ant Design 样式。
+- base-element-react 3.2.0 自带组件扩展样式，内部直接从 `antd` 导入控件，没有替消费者载入完整 Ant Design 样式。
 - Umi/Babel 的按需导入如果只转换应用源码，不会自动覆盖 node_modules 中这些间接引用。直接从应用导入过的 Input/Button 可能正常，封装中的 Table/Cascader 却完全失去样式。
 - 浮层通常通过 portal 挂在 body 下；只给 PageLayout 局部包裹样式不能覆盖这些节点。需实际展开下拉、级联、弹窗、抽屉后验证。
 - 纯表单弹窗还可能有组件内置 paddingX 或历史字段固定宽度；窄屏要验证正文宽度、标签排列和底部按钮，不能只让外层 Modal 缩小。保留页面级有效间距配置，并对已证实溢出的实例做响应式调整。
@@ -40,7 +40,8 @@ Ant Design 4 中：
 先在一个实际页面观察，再改同类页面：
 
 - 表格本体应填满可用内容宽度；表头要有正常内边距，单元格与表头对齐。
-- 满高表格常使用固定列布局。宽表须给关键文本、数字控件及操作列合理宽度；长内容使用已经确认的 ellipsis/换行 API，保留横向滚动与固定操作列，避免把列挤成逐字竖排。
+- 固定表头下先确认组件实际为 3.2.0 或包含等价修复，并核对 scrollMaxContent、scrollHeight/fitViewport；自然宽度测量及显式 width 优先规则见[列表与表格](components.md#列表与表格)。只为业务需要的列保留/调整明确宽度，长内容沿用 ellipsis/换行 API，保留横向滚动与固定操作列，不批量固定全部列或全局覆盖 table-layout。
+- 分别检查 BaseTabs.fullHeight 下自然流列表和 fitViewport 列表：前者能滚到分页，后者在缩短窗口、展开筛选、切换页签后仍有表体空间且分页可达。追踪实际滚动容器，不给所有祖先叠加 overflow: hidden。
 - 检查行内 InputNumber 等实际宽度，父容器 80px 不会自动改变控件默认宽度；窄屏下操作与分页仍应可达。
 - 四列搜索需在目标可用宽度验证。中等视口可减为两列，窄屏单列；避免只设置 itemCol 就把控件压成无法读完选项的宽度。
 - 跨断点缩小时侧栏需按目标规则收起，保持业务 children 挂载；不能靠更换 Layout key 丢弃未保存状态。窄屏固定操作列可能遮住全部正文，可在该断点取消固定并保留横向访问；分页总数和选项应换行后仍可达。

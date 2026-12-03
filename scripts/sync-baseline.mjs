@@ -127,8 +127,15 @@ function extract(path, input) {
   return output;
 }
 
+/** 模板声明与组件发布独立演进时，必须显式核实目标元数据。 */
+export function verifyComponentMetadata(library, declaredVersion, { componentManifest, componentVersion } = {}) {
+  if (componentVersion && (!componentManifest || !/^\d+\.\d+\.\d+$/.test(componentVersion))) throw new Error('组件版本覆盖需要 --component-package 和精确稳定版本');
+  if (library.name !== '@gancao-web/base-element-react' || !/^\d+\.\d+\.\d+$/.test(library.version)) throw new Error('组件元数据必须是已核实的 base-element-react 稳定版本');
+  if (componentManifest && (componentVersion ?? declaredVersion) !== library.version) throw new Error('npm 组件元数据与源项目精确声明或显式组件版本不一致，请先核对锁文件和实际包');
+}
+
 /** 显式同步维护快照；不读取或记录源仓库地址、凭据和业务接口。 */
-export function prepareBaseline(sourceRepository, { componentManifest } = {}) {
+export function prepareBaseline(sourceRepository, { componentManifest, componentVersion } = {}) {
   const sourceRoot = resolve(sourceRepository);
   const rootPackageText = readFileSync(join(sourceRoot, 'package.json'), 'utf8');
   const rootPackage = JSON.parse(rootPackageText);
@@ -137,8 +144,8 @@ export function prepareBaseline(sourceRepository, { componentManifest } = {}) {
   if (!existsSync(manifestPath)) throw new Error('未发现本地组件源码；请用 --component-package 指定已核实 npm 包的 package.json，不读取可能过期的 node_modules');
   const libraryText = readFileSync(manifestPath, 'utf8');
   const library = JSON.parse(libraryText);
-  if (library.name !== '@gancao-web/base-element-react' || !/^\d+\.\d+\.\d+$/.test(library.version)) throw new Error('组件元数据必须是已核实的 base-element-react 稳定版本');
-  if (componentManifest && rootPackage.dependencies?.[library.name] !== library.version) throw new Error('npm 组件元数据与源项目精确声明不一致，请先核对锁文件和实际包');
+  // 模板可能尚未提升组件声明；只有维护者明确提供已核实发布包和目标版本时才允许独立提升。
+  verifyComponentMetadata(library, rootPackage.dependencies?.[library.name], { componentManifest, componentVersion });
   const expected = new Map();
   const origins = [{ path: 'package.json', sha256: hash(rootPackageText) }];
   if (!componentManifest) origins.push({ path: 'src/base-element-react/package.json', sha256: hash(libraryText) });
@@ -200,7 +207,10 @@ export function prepareBaseline(sourceRepository, { componentManifest } = {}) {
     schemaVersion: 1,
     componentPackage: library.name,
     componentVersion: library.version,
-    componentMetadata: { source: componentManifest ? 'published-package' : 'local-source', sha256: hash(libraryText) },
+    componentMetadata: {
+      source: componentManifest ? 'published-package' : 'local-source', sha256: hash(libraryText),
+      ...(componentVersion ? { sourceDeclaredVersion: rootPackage.dependencies?.[library.name], reviewedVersion: componentVersion } : {}),
+    },
     sourceCommit,
     uiDependencies: Object.fromEntries(['react', 'antd', '@ant-design/icons'].map((name) => [name, rootPackage.dependencies[name]])),
     layoutTheme: JSON.parse(readFileSync(join(repository, 'resources/layout-theme/source.json'), 'utf8')),
@@ -216,14 +226,16 @@ export function prepareBaseline(sourceRepository, { componentManifest } = {}) {
 function main(args) {
   const [source, ...flags] = args;
   let componentManifest;
+  let componentVersion;
   let check = false;
   for (let index = 0; index < flags.length; index++) {
     if (flags[index] === '--check' && !check) check = true;
     else if (flags[index] === '--component-package' && !componentManifest && flags[index + 1] && !flags[index + 1].startsWith('--')) componentManifest = flags[++index];
-    else throw new Error('用法：node scripts/sync-baseline.mjs <展示源项目> [--component-package <已核实组件package.json>] [--check]');
+    else if (flags[index] === '--component-version' && !componentVersion && flags[index + 1] && !flags[index + 1].startsWith('--')) componentVersion = flags[++index];
+    else throw new Error('用法：node scripts/sync-baseline.mjs <展示源项目> [--component-package <已核实组件package.json>] [--component-version <已审查精确版本>] [--check]');
   }
   if (!source || source.startsWith('--')) throw new Error('需要明确的展示源项目');
-  const expected = prepareBaseline(source, { componentManifest });
+  const expected = prepareBaseline(source, { componentManifest, componentVersion });
   for (const [path, content] of expected) {
     const destination = join(skillRoot, path);
     if (check) {

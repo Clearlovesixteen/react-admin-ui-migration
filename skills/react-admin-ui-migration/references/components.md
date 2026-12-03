@@ -1,6 +1,6 @@
 # 新版组件与页面迁移
 
-当前分发资源已核对 base-element-react 3.1.0 的已发布包、类型与组件 skill。版本数字用于识别基线，不代表后续版本自动兼容。先按 [版本查询与升级](version-upgrade.md) 查询目标 registry，选择兼容稳定版并完成必要安装和锁文件更新，再以实际加载的导出、类型和实现判断 API。已安装 3.x 也需要查询，不能用 skill 基线代替最新兼容版本。
+当前分发资源已核对 base-element-react 3.2.0 的已发布包、类型与组件 skill。版本数字用于识别基线，不代表后续版本自动兼容。先按 [版本查询与升级](version-upgrade.md) 查询目标 registry，选择兼容稳定版并完成必要安装和锁文件更新，再以实际加载的导出、类型和实现判断 API。已安装 3.x 也需要查询，不能用 skill 基线代替最新兼容版本。
 
 ## 如何判断合并后的组件
 
@@ -127,6 +127,10 @@ defaultRange 来自目标原默认值；value 是按维度索引保存的数组�
 
 - scrollHeight 设置表体最大高度，少量数据自然收缩；fitViewport 才让列表填充可用高度。
 - 开启 fitViewport 前先确认父级布局；不要把所有历史 scrollHeight 直接换成满高。
+- 3.2.0 的固定表头会分开渲染表头/表体。`scrollMaxContent: true` 且存在 `scrollHeight`（包含 fitViewport 算出的高度）时，组件从真实表头与当前页正文测量无显式 width、非 ellipsis 的叶子列，避免标题被挤压；无 scrollHeight 的自然文档流仍由浏览器布局。先确认目标实际安装包含该修复，不为恢复标题自然宽度给所有列写死 width。
+- 显式 width 优先，包含序号默认 50、选择/展开列与操作列；保留目标有业务含义的宽度及 ellipsis。自定义表头未透传测量标记时可能退出测量；先核对真实 DOM 和扩展边界，不能据此删除分组表头或业务 render。
+- 保留横向滚动。用中文长标题、短正文/空值/零值、分组表头、选择列及混合显式宽度核对表头与正文对齐；翻页、调整窗口和隐藏页签恢复后再次确认。测量不应二次执行 render 或重复发起图片/业务请求。
+- Tabs 包裹列表时分别确认自然流与满高模式。3.2.0 的 BaseTabs.fullHeight 允许内容纵向溢出后滚动，保证自然流列表能滚到分页；fitViewport 仍依赖父级可用高度、flex 与 min-height: 0，并为分页预留空间。显式 scrollHeight 与自动高度的优先级以实际版本为准，不再用全局 overflow: hidden 截断内容。
 - cachePath 恢复查询条件，保留原存储 key 和精确路径匹配；首次查询回第一页，不宣称恢复排序与选择。
 - crossPageSelection 要有稳定 rowKey；随机 rowKeyRandom: true 无法保持跨页选择。不要为了新样式改变原选择范围。
 - 保留 onTableChange、sorter、disableSelection、行内开关和操作权限；新 UI 的按钮换行使用已确认的 btnWrap。
@@ -162,7 +166,7 @@ return <BasePage config={config} />;
 />
 ~~~
 
-BaseTabs 使用 lib/value；lib 中的 children 在当前实现需为 ReactElement。原生 items/activeKey 也可能透传，但迁移时不要混用两套受控入口。fullHeight 需父级有可用高度。
+BaseTabs 使用 lib/value；lib 中的 children 在当前实现需为 ReactElement。原生 items/activeKey 也可能透传，但迁移时不要混用两套受控入口。fullHeight 需父级有可用高度；列表分页与滚动按上面的自然流/满高分支检查。
 
 保留默认激活页、URL、storage key、onChange 副作用、inactive 销毁或保活、child key/remount。原来保活时不能照抄上例的 destroyInactiveTabPane。
 

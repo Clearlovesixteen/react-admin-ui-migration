@@ -16,7 +16,7 @@ requestApi({ url, data, ...config })
 
 实际顺序是：无 url 走 requestGapi；有 url 且 API_MODE=gapis 走 requestHyperf；其余有 url 走 Java。Java 项目中的无 url GAPI 调用仍保持原分支。不要改写成“所有 Java 模式请求都走 Java”。
 
-资源已按 SDK 3.2.4 与 tools-ts/web 2.1.5 核对：HostConfig 仍为 development/test/pre/production；pre 无独立主机时显式复用 production。GAPI 与 Hyperf 使用同一目标 GAPI host；UC 和上传各自使用已绑定 host，不依赖维护环境的 SDK 默认域名。`RequestConfig['AK']` 较宽，GAPI 门面用 `RequestConfigGapi['AK']` 收窄；不要用 any 掩盖不支持的密钥标记。
+资源已按 SDK 3.2.4 与 tools-react/ts/web 2.4.0 核对：HostConfig 仍为 development/test/pre/production；pre 无独立主机时显式复用 production。GAPI 与 Hyperf 使用同一目标 GAPI host；UC 和上传各自使用已绑定 host，不依赖维护环境的 SDK 默认域名。`RequestConfig['AK']` 较宽，GAPI 门面用 `RequestConfigGapi['AK']` 收窄；不要用 any 掩盖不支持的密钥标记。
 
 - package/class、filter、pageinfo.page/pagesize、零值/空值、响应 list/total 和业务错误语义属于项目合同，SDK 不负责自动改成目标分页。
 - 成功/失效码与解包先对照旧实现和已安装 SDK。基线 SDK 处理 GAPI 的 00000 / 800 / 10015，以及 Java/UC 的 1 / -10；其他项目码须明确适配。
@@ -56,3 +56,5 @@ SDK 3 的上传第二参数仍承载 onTaskReady，任务的 onProgressUpdate/ab
 我的应用和文件中心是完整框架的接入项。应用列表走目标 UC；文件中心核对 appId、status、pageNum/pageSize、keyword/fileName 和下载 URL。错格式进入错误/重试，不把失败或未接接口转换成成功空数组。
 
 页签、KeepAlive、query/state 与刷新语义单独核对。旧系统无缓存时可以具备能力但保持关闭；不能因模板默认开启就改变未保存表单生命周期。
+
+当前模板的错误日志优先按 level === error 分类，再识别 request/action，保留目标日志白名单和脱敏。tools-web 2.4.0 在 responseType: arraybuffer 时区分真实文件与二进制封装的业务错误；仍须核对目标下载函数、responseType 覆盖、响应头和文件名，不能重复转换、误把文件按 JSON 解包，或将错误响应直接保存成文件。
