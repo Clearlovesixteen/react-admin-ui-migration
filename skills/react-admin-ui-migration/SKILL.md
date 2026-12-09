@@ -46,7 +46,7 @@ node "<skill目录>/scripts/scan-candidates.mjs" "<目标项目>" --json
 
 按 [组件迁移](references/components.md) 合并一次完整 BaseElement.use，保留目标 request/upload/file、分页、空值和生命周期合同。已符合的 3.x 页面不重复改造，专属编辑器和历史保持独立。
 
-当前组件基线为 3.2.0，包含固定表头自然列宽与满高 Tabs 分页修复。遇到表头挤压或分页裁切，先核实实际版本，再按[列表与表格](references/components.md#列表与表格)检查配置、父级高度与滚动责任；不靠批量写死列宽或全局 CSS 掩盖问题。
+当前组件基线为 3.2.0，包含固定表头自然列宽与满高 Tabs 分页修复。遇到表头挤压或分页裁切，先核实实际版本，再按[列表与表格](references/components.md#列表与表格)检查配置、滚动容器与分页占用高度。遇到双滚动条时，区分表体的正常滚动和列表外层的额外溢出。
 
 Grid 搜索区默认配置 `labelPosition: 'left'`，只用于字段标签；重置/查询 footer 独立保持右对齐。`select-input` 等组合字段要按内部标签宽度和输入内容配置 `colSpan`/`selectLabelWidth`，旧页面的组合时间筛选不能仅为排 Grid 而拆成独立字段，详见 [组件迁移](references/components.md)。
 
@@ -59,6 +59,8 @@ Grid 搜索区默认配置 `labelPosition: 'left'`，只用于字段标签；重
 ## 4. 逐页验证并清理旧架构
 
 先迁代表页面，再按同形态适配；所有开放页、关联弹窗、关闭模块和特殊流程均有清单。保留列表默认查询、分页、筛选零值/空值、成功后 reload/refresh、业务 Tabs、金额/时间单位、只读、历史快照和上传模式。
+
+迁移中合并活跃的旧业务分支时，按[合并核对](references/framework-migration.md#合并和提交入口)同时保留主线的新功能和新版工程入口。测试环境仍展示旧 UI 时，按[制品核验](references/framework-verification.md#部署和回退核验)定位实际部署提交。
 
 旧入口/依赖/类型/生成目录仅在引用和行为闭包核对后清理。不要保留导出空对象的 umi 兼容模块来隐藏未迁移点，也不为绿色结果删除测试或全局忽略类型错误。
 

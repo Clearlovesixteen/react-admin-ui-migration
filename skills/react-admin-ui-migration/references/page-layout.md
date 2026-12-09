@@ -66,17 +66,20 @@ menu-visual.less 与模板 index.less 一起接入：WMS 普通项 #5d5f67、一
 - 保留页签唯一性规则：按 path 去重的项目继续保留；不同 query 不自动变成多个标签。
 - 保留跳转时 query/state 的恢复、关闭当前页后的回退、关闭标签时的缓存释放和拖拽规则。
 - 检查 query/state 是否需要刷新缓存，以项目原有行为为准；不要把整个 state 一律 JSON.stringify 后存入持久化 Store。
+- 同 path 的 query/state 变化需要更新页面时，先与旧导航记录比较，再写回本次值，只刷新对应缓存。普通切换恢复标签保存的 query 和适用的内存 state，关闭时释放缓存并清理记录。分别验同 path 换参、切换和关闭后重开。按环境确认页签/缓存开关、缓存容器与实际路由都接通，默认开关沿用目标要求。
 - 使用 location.state 时不能沿用会丢失 state 的缓存路径；现有项目通过绕过 KeepAlive 处理时保持该约定。
 - 只在需要刷新时调用目标已有 refreshScope/dropScope，不能每次渲染强制销毁页面。
 
 BaseTabs 属于组件库，可以作为 RouteTabs 的渲染器；路由信息、缓存和导航仍由项目代码拥有。
+
+目标改用 History 且需要兼容旧 Hash 链接时，在 Router 和鉴权启动前用一次 `replaceState` 转换合法站内 `#/...`，保留部署 base、外层登录回跳参数、内层业务 query、锚点及现有 history state。先核对同名参数优先级。验证旧链接和当前 URL、普通锚点、非法或外部地址及转换幂等性。
 
 ## 滚动和主题
 
 - contentScroll="container"：内容容器滚动，适用于普通页面。
 - contentScroll="child"：容器不滚动，子页面负责滚动，适用于自己管理高度的列表与 KeepAlive。
 - BaseList.fitViewport 开启时，检查从 Layout 到 BasePage 的 flex、高度和 min-height 链；KeepAlive 自身不代表所有页面都必须固定表体高度。
-- 禁止同时让 body、Layout 内容和表体承担同一段滚动。窄屏、少量数据、长筛选、页签和分页都需要检查。
+- 避免 body、Layout 内容和表体重复承担同一段滚动，保留极矮窗口的分页滚动兜底。窄屏从多列改为单列时，复查桌面固定列宽、Grid 间距和奇偶行偏移，尤其检查偶数行与右侧面板是否仍可操作。
 - 保留目标主题入口及颜色真源；需要新 UI 圆角/弹窗间距时从已安装组件与目标主题核对，不整份复制参考项目的 global.less。
 
 ## 亮暗外框（必接）
@@ -96,5 +99,7 @@ normalizePageLayoutApplications 接受已解包数组或 { list }，支持 sysNa
 ## 其他头部平台功能
 
 文件中心、其他启动器、消息和预发入口按项目既有功能接回，不能因为模板未包含就删除。确认其鉴权、字段、分页、下载/跳转、空态、loading 与异常反馈；使用目标请求封装。缺少契约时保留原功能或记录受阻。
+
+文件中心保持列表组件类型和滚动节点稳定，避免在外层 render 里声明并使用新组件导致重挂载。按提交搜索时区分输入草稿与已应用条件。先滚动再输入，检查滚动位置和请求次数；提交、清空和翻页分别核对分页规则与过期响应。
 
 这些已有功能可通过 headerActions/headerTrailingActions 接入；保留它们与我的应用、账户的原顺序和副作用。我的应用不意味着同时新增文件中心或其他平台功能。

@@ -92,8 +92,11 @@ node "<skill目录>/scripts/prepare-framework.mjs" --output "<临时新空目录
 - ESM 应用的 Jest 配置/转换器用 .cjs；旧 CommonJS 转换器不能直接执行 import.meta.env，统一 env 模块并在测试中替换。
 - AntD 4 完整 Less、SVG、~ 别名、theme、UnoCSS 和浏览器 polyfill 是独立构建项。自定义 Braft 需要的 global 兼容也要保留，Node 升级不替代浏览器能力。
 - 不为迁框架重复迁已符合组件库 3.x 的页面；禁止删除旧测试或全局忽略错误来获得绿色结果。
+- 升组件库前盘点 `patchedDependencies`、其他包补丁及锁定版本，逐项核实修复是否已在实际安装包中。列表弹窗的首屏继承、遮罩关闭、padding 和操作 Tooltip 是独立行为；用目标页面验过等价后再移除或迁移补丁。
 
 ## 合并和提交入口
+
+迁移分支合入仍在开发的旧主线时，分别看两侧相对共同祖先的改动，把对方新增的业务、查询/分页恢复和平台入口接回新版依赖与布局。自动合并的文件也检查已移除的本地组件路径、失效别名和重复导入。主线若在旧标题栏新增版本提示，将其职责接到新版项目适配器的 `headerActions`，按[版本提示三态](version-update.md#接入链)验收。
 
 迁移后再合并旧分支时，逐项核对 package.json 的 scripts、生命周期、gitHooks/lint-staged、包管理器声明和对应锁文件。依赖已是 Vite 也可能被合回 umi dev/build/generate、umi-test 或 npm ci；此时属于混合执行链，不能把整个旧配置选入后继续提交。锁被合并删除时，优先恢复已确认迁移提交中的匹配锁，再做冻结安装；有有效依赖变化则重新按目标包管理器生成并验证。
 

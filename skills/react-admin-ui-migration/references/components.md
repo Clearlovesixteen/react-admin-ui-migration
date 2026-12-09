@@ -123,6 +123,8 @@ defaultRange 来自目标原默认值；value 是按维度索引保存的数组�
 
 当旧页面把多个查询维度和日期范围展示为一个组合筛选项时，迁移后继续使用一个 `select-input`（`prop` 描述维度，`field` 承载 `picker-date`）；不要为了 Grid 排列拆成独立的“时间类型”与日期字段。拆分前必须证明旧接口和视觉行为都允许变化，并验证默认值、重置和最终 payload。
 
+字段的 Grid 跨度和控件宽度分开处理。组合日期可跨列或独占一行，控件宽度按实际内容限制最大值，窄屏再随容器缩放。常用宽度保留维度和日期范围同组，验证重置与原请求参数。
+
 ## 列表与表格
 
 - scrollHeight 设置表体最大高度，少量数据自然收缩；fitViewport 才让列表填充可用高度。
@@ -135,6 +137,14 @@ defaultRange 来自目标原默认值；value 是按维度索引保存的数组�
 - crossPageSelection 要有稳定 rowKey；随机 rowKeyRandom: true 无法保持跨页选择。不要为了新样式改变原选择范围。
 - 保留 onTableChange、sorter、disableSelection、行内开关和操作权限；新 UI 的按钮换行使用已确认的 btnWrap。
 - 工具栏、列设置、顶部分类筛选是可选能力，不自动新增原系统没有的功能。
+
+逐页保留原筛选折叠、列可见性和工具栏分组。当前页全部行自然展开时，关闭继承的 `fitViewport`，核对实例是否还有固定 `scrollHeight`，由页面容器负责滚动。批量操作按目标位置放进工具栏，保留权限、选择与禁用条件。
+
+### 区分首屏双滚动条的来源
+
+分别测量列表外层 `.base-list-table-wrap`、表体 `.ant-table-body` 和分页 `.ant-table-pagination` 的 `clientHeight`、`scrollHeight` 与实际 `scrollTop`。表体内容放不下时内层滚动符合预期。若分页盒高 24px、内容高 25px，外层恰好多滚 1px，检查共享组件的分页高度计算。MES、CMS 和业财均复现，Windows 细滚动条会让现象更明显。
+
+按[版本规则](version-upgrade.md)查询包含修复的兼容发布版。共享修复会在自动高度下把分页的 `max(0, scrollHeight - clientHeight)` 计入预留。固定旧版且实测确为同一症状时，可在项目里给首屏分页区预留经过验证的少量空间，记录升级后移除。正常窗口验外层不滚、表体可滚、分页完整；短窗口验外层可滚到分页。若列表区域已经比分页本身还矮，另查筛选占用与 PageLayout 滚动分配。
 
 ## 汇总区域
 
@@ -173,6 +183,8 @@ BaseTabs 使用 lib/value；lib 中的 children 在当前实现需为 ReactEleme
 ## 弹窗与旧页面
 
 BasePage 通过 dialog 配置处理弹窗；标准表单优先 form + apiDetail + apiSubmit。保留 drawer、width、paddingX、校验、复制/只读分支，以及 submitReloadType 对应的新增重查与编辑刷新。
+
+复杂抽屉的状态切换等业务按钮组可独立成行并在窄屏换行。用 BaseForm 自定义字段时核对 `colSpan: 'full'` 和按钮类型，确保状态切换不误提交。弹窗中含真实表格的 BasePage 可能继承全局 `fitViewport`；对自然流弹窗按实例关闭，复验空态、长列表、关闭提示及触发弹窗后 Tooltip 是否残留。
 
 更早的 page/pageModal/service/Post 写法，需对照实际版本迁到 config/dialog/api.ts；这属于结构迁移，不在普通视觉升级中强制重命名所有模块。不要照搬某份旧参考里的无效初始化字段或请求函数签名。
 
