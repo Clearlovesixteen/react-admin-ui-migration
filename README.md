@@ -124,7 +124,7 @@ node scripts/sync-framework.mjs "<已适配试点项目>" --upstream "<admin-tem
 
 1.3.0 对齐 master `dd18b9d` 的 SDK 3.2.4、tools-react/ts/web 2.4.0 与错误日志优先级，独立核实并采用已发布组件 3.2.0（模板仍声明 3.1.0），保留已有 React/Router/Vite 和试点适配。迁移规则覆盖固定表头自然列宽、显式宽度/ellipsis 优先、满高 Tabs 中自然流分页及 fitViewport 高度链；避免批量固定列宽和隐藏溢出。版本提示保留 ESM、相对 base 和子目录适配，现有项目使用新版工具的版本规则时直接复用；离线资源继续采用安全三段稳定发布号。PageLayout 仍为目标项目代码，应用发布号和插件版本分开。
 
-1.3.1 提炼 MES 迁移中的合并回归、复杂布局、首屏分页滚动、页签缓存、旧链接、文件中心和部署验收。离线依赖基线沿用 1.3.0 的已验证组合，实际迁移按目标 registry 核实修复版本。
+1.3.2 补充 MES 的 UI 迁移经验，覆盖组合筛选、抽屉排版、首屏分页滚动、页签切换、文件中心和窄屏布局。
 
 验证包含 Node 行为测试、生成一致性、离线打包/解包及隔离框架类型/构建检查。组件依赖中的旧 Braft 链仍声明 React 15/16 peer；这不是 SDK/tools 升级产生的问题，不能用强制忽略 peer 或本次构建通过代替目标编辑器的浏览器验收。详见 [运行时边界](skills/react-admin-ui-migration/references/styles-and-runtime.md)。
 
